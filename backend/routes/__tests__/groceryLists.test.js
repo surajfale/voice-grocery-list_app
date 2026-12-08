@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import User from '../../models/User.js';
 import GroceryList from '../../models/GroceryList.js';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import groceryListsRouter from '../groceryLists.js';
 import { predictItems } from '../../services/groceryPrediction.js';
 
@@ -16,6 +16,12 @@ beforeEach(() => {
   vi.spyOn(User, 'findById').mockReturnValue({
     select: () => ({ lean: async () => ({ tokenVersion: 0 }) })
   });
+});
+
+// Vitest 4's vi.spyOn reuses an existing spy (keeping its call history), so
+// restore spies after each test to give every test fresh ones
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 vi.mock('../../services/groceryPrediction.js', async (importOriginal) => {
