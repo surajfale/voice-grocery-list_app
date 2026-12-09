@@ -27,9 +27,11 @@ export const uploadBufferToGridFs = async (buffer, {
   const bucket = getBucket();
 
   return new Promise((resolve, reject) => {
+    // MongoDB driver 7 removed the top-level `contentType` upload option (it
+    // is silently ignored), so keep the type in metadata as the GridFS spec
+    // recommends. Readers use Receipt.mimeType, not the file document.
     const uploadStream = bucket.openUploadStream(filename, {
-      contentType,
-      metadata
+      metadata: contentType ? { ...metadata, contentType } : metadata
     });
 
     uploadStream.on('error', (error) => {
